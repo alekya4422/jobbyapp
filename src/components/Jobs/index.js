@@ -46,6 +46,29 @@ const salaryRangesList = [
   },
 ]
 
+const locationsList = [
+  {
+    label: 'Hyderabad',
+    locationId: 'Hyderabad',
+  },
+  {
+    label: 'Bangalore',
+    locationId: 'Bangalore',
+  },
+  {
+    label: 'Chennai',
+    locationId: 'Chennai',
+  },
+  {
+    label: 'Delhi',
+    locationId: 'Delhi',
+  },
+  {
+    label: 'Mumbai',
+    locationId: 'Mumbai',
+  },
+]
+
 const apiStatusConstants = {
   initial: 'INITIAL',
   success: 'SUCCESS',
@@ -60,6 +83,7 @@ class Jobs extends Component {
     employeeTypeList: [],
     minimumSalary: '',
     searchInput: '',
+    selectedLocations: [],
   }
 
   componentDidMount() {
@@ -113,13 +137,22 @@ class Jobs extends Component {
   }
 
   renderJobsList = () => {
-    const {jobsList} = this.state
-    const renderJobsList = jobsList.length > 0
+    const {jobsList, selectedLocations} = this.state
+    const filteredJobsList =
+      selectedLocations.length === 0
+        ? jobsList
+        : jobsList.filter(eachJob =>
+            selectedLocations.some(
+              eachLocation =>
+                eachLocation.toLowerCase() === eachJob.location.toLowerCase(),
+            ),
+          )
+    const renderJobsList = filteredJobsList.length > 0
 
     return renderJobsList ? (
       <div className="all-jobs-container">
         <ul className="jobs-list">
-          {jobsList.map(job => (
+          {filteredJobsList.map(job => (
             <JobCard jobData={job} key={job.id} />
           ))}
         </ul>
@@ -211,6 +244,22 @@ class Jobs extends Component {
     }
   }
 
+  changeLocationList = location => {
+    const {selectedLocations} = this.state
+    const isLocationSelected = selectedLocations.includes(location)
+
+    if (isLocationSelected) {
+      const updatedLocations = selectedLocations.filter(
+        eachLocation => eachLocation !== location,
+      )
+      this.setState({selectedLocations: updatedLocations})
+    } else {
+      this.setState(prevState => ({
+        selectedLocations: [...prevState.selectedLocations, location],
+      }))
+    }
+  }
+
   changeSearchInput = event => {
     this.setState({searchInput: event.target.value})
   }
@@ -222,7 +271,7 @@ class Jobs extends Component {
   }
 
   render() {
-    const {searchInput} = this.state
+    const {searchInput, selectedLocations} = this.state
     return (
       <>
         <Header />
@@ -231,11 +280,14 @@ class Jobs extends Component {
             <FiltersGroup
               employmentTypesList={employmentTypesList}
               salaryRangesList={salaryRangesList}
+              locationsList={locationsList}
+              selectedLocations={selectedLocations}
               changeSearchInput={this.changeSearchInput}
               searchInput={searchInput}
               getJobs={this.getJobs}
               changeSalary={this.changeSalary}
               changeEmployeeList={this.changeEmployeeList}
+              changeLocationList={this.changeLocationList}
             />
             <div className="search-input-jobs-list-container">
               <div className="search-input-container-desktop">
@@ -243,6 +295,7 @@ class Jobs extends Component {
                   type="search"
                   className="search-input-desktop"
                   placeholder="Search"
+                  value={searchInput}
                   onChange={this.changeSearchInput}
                   onKeyDown={this.onEnterSearchInput}
                 />

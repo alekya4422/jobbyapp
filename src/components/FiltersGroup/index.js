@@ -51,6 +51,11 @@ const FiltersGroup = props => {
     // console.log(event.target.value)
   }
 
+  const onSelectLocation = event => {
+    const {changeLocationList} = props
+    changeLocationList(event.target.value)
+  }
+
   const renderTypeOfEmployment = () => {
     const {employmentTypesList} = props
     return (
@@ -119,6 +124,32 @@ const FiltersGroup = props => {
     )
   }
 
+  const renderLocations = () => {
+    const {locationsList = [], selectedLocations = []} = props
+    return (
+      <div className="locations-container">
+        <h1 className="locations-heading">Locations</h1>
+        <ul className="locations-list-container">
+          {locationsList.map(eachLocation => (
+            <li className="location-item" key={eachLocation.locationId}>
+              <input
+                type="checkbox"
+                id={eachLocation.locationId}
+                className="check-input"
+                value={eachLocation.locationId}
+                checked={selectedLocations.includes(eachLocation.locationId)}
+                onChange={onSelectLocation}
+              />
+              <label htmlFor={eachLocation.locationId} className="check-label">
+                {eachLocation.label}
+              </label>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+
   return (
     <div className="filters-group-container">
       {renderSearchInput()}
@@ -127,6 +158,8 @@ const FiltersGroup = props => {
       {renderTypeOfEmployment()}
       <hr className="horizontal-line" />
       {renderSalaryRange()}
+      <hr className="horizontal-line" />
+      {renderLocations()}
     </div>
   )
 }

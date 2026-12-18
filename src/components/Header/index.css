@@ -3,6 +3,11 @@
   justify-content: center;
   align-items: center;
   background-color: #121212;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+  border-bottom: 1px solid #202020;
   /* height: 20vh; */
 }
 .nav-content {
@@ -11,7 +16,7 @@
   justify-content: space-between;
   width: 90%;
   /* background-color: aqua; */
-  padding: 15px 0 25px 0;
+  padding: 15px 0;
 }
 
 .nav-bar-mobile-container {
